@@ -1,0 +1,53 @@
+name: Publish to Qiita
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'public/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Get changed files
+        id: changed-files
+        uses: tj-actions/changed-files@v45
+        with:
+          files: public/*.md
+
+      - name: Publish articles
+        env:
+          QIITA_TOKEN: ${{ secrets.QIITA_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            echo "Workflow dispatch detected. Publishing all articles."
+            npm run publish:convert -- --all
+          elif [ "${{ steps.changed-files.outputs.any_changed }}" == "true" ]; then
+            files="${{ steps.changed-files.outputs.all_changed_files }}"
+            echo "Changed files detected: $files"
+            # パスをそのまま引数として渡す
+            npm run publish:convert -- $files
+          else
+            echo "No markdown files changed. Skipping publish."
+          fi

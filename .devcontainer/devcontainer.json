@@ -1,0 +1,23 @@
+{
+    "name": "Qiita Writing Environment",
+    "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "3w36zj6.textlint",
+                "yzhang.markdown-all-in-one",
+                "ms-ceintl.vscode-language-pack-ja"
+            ],
+            "settings": {
+                "editor.formatOnSave": true,
+                "[markdown]": {
+                    "editor.defaultFormatter": "yzhang.markdown-all-in-one",
+                    "editor.wordWrap": "on"
+                },
+                "textlint.run": "onSave",
+                "textlint.autoFixOnSave": true
+            }
+        }
+    },
+    "postCreateCommand": "npm install"
+}
